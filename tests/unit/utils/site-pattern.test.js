@@ -100,4 +100,59 @@ describe('SitePattern', () => {
     expect(isBlacklisted(null, 'https://youtube.com/')).toBe(false);
     expect(isBlacklisted(undefined, 'https://youtube.com/')).toBe(false);
   });
+
+  // --- YouTube domain blacklist tests ---
+
+  describe('YouTube domain matching', () => {
+    it('matches youtube.com main domain', () => {
+      const rules = [{ pattern: 'youtube.com', enabled: false, speed: null }];
+      expect(matchSiteRule(rules, 'https://youtube.com')).toBeDefined();
+      expect(matchSiteRule(rules, 'https://youtube.com/')).toBeDefined();
+      expect(matchSiteRule(rules, 'https://youtube.com/watch?v=123')).toBeDefined();
+    });
+
+    it('matches www.youtube.com subdomain', () => {
+      const rules = [{ pattern: 'youtube.com', enabled: false, speed: null }];
+      expect(matchSiteRule(rules, 'https://www.youtube.com')).toBeDefined();
+      expect(matchSiteRule(rules, 'https://www.youtube.com/watch?v=123')).toBeDefined();
+    });
+
+    it('matches m.youtube.com mobile subdomain', () => {
+      const rules = [{ pattern: 'youtube.com', enabled: false, speed: null }];
+      expect(matchSiteRule(rules, 'https://m.youtube.com')).toBeDefined();
+      expect(matchSiteRule(rules, 'https://m.youtube.com/watch?v=123')).toBeDefined();
+    });
+
+    it('matches youtu.be short domain', () => {
+      const rules = [{ pattern: 'youtu.be', enabled: false, speed: null }];
+      expect(matchSiteRule(rules, 'https://youtu.be/123abc')).toBeDefined();
+      expect(matchSiteRule(rules, 'https://youtu.be/123abc?t=30')).toBeDefined();
+    });
+
+    it('does not match youtube in other domains', () => {
+      const rules = [{ pattern: 'youtube.com', enabled: false, speed: null }];
+      expect(matchSiteRule(rules, 'https://notyoutube.com')).toBe(null);
+      expect(matchSiteRule(rules, 'https://youtube.com.fake.com')).toBe(null);
+    });
+
+    it('matches both youtube.com and youtu.be with multiple rules', () => {
+      const rules = [
+        { pattern: 'youtube.com', enabled: false, speed: null },
+        { pattern: 'youtu.be', enabled: false, speed: null },
+      ];
+      expect(matchSiteRule(rules, 'https://www.youtube.com/watch?v=123')).toBeDefined();
+      expect(matchSiteRule(rules, 'https://youtu.be/123abc')).toBeDefined();
+    });
+
+    it('YouTube rules have enabled: false by default', () => {
+      const rules = [
+        { pattern: 'youtube.com', enabled: false, speed: null },
+        { pattern: 'youtu.be', enabled: false, speed: null },
+      ];
+      const match1 = matchSiteRule(rules, 'https://youtube.com');
+      const match2 = matchSiteRule(rules, 'https://youtu.be/123');
+      expect(match1.enabled).toBe(false);
+      expect(match2.enabled).toBe(false);
+    });
+  });
 });

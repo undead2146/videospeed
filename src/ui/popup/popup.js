@@ -6,7 +6,88 @@ const MessageTypes = {
   TOGGLE_DISPLAY: 'VSC_TOGGLE_DISPLAY',
 };
 
+/**
+ * Check if the current site is disabled via site rules
+ */
+function checkCurrentSiteStatus() {
+  chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+    if (!tabs[0]) return;
+
+    const currentUrl = tabs[0].url;
+    if (!currentUrl) return;
+
+    chrome.storage.sync.get({ siteRules: [] }, (storage) => {
+      const isDisabled = isSiteDisabled(storage.siteRules, currentUrl);
+      const notice = document.getElementById('disabled-site-notice');
+
+      if (isDisabled && notice) {
+        notice.style.display = 'flex';
+      }
+    });
+  });
+}
+
+/**
+ * Check if a URL matches any disabled site rule
+ * @param {Array} rules - Site rules array
+ * @param {string} url - URL to check
+ * @returns {boolean} True if site is disabled
+ */
+function isSiteDisabled(rules, url) {
+  if (!rules || !Array.isArray(rules)) return false;
+
+  for (const rule of rules) {
+    if (rule.enabled === false && rule.pattern) {
+      const regex = compilePattern(rule.pattern);
+      if (regex && regex.test(url)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+/**
+ * Compile a pattern string into a RegExp (simplified version from site-pattern.js)
+ * @param {string} pattern - Pattern string
+ * @returns {RegExp|null} Compiled regex or null
+ */
+function compilePattern(pattern) {
+  const trimmed = pattern.trim();
+  if (!trimmed) return null;
+
+  // Regex notation: /pattern/flags
+  if (trimmed.startsWith('/')) {
+    try {
+      const parts = trimmed.split('/');
+      if (parts.length < 3) return null;
+
+      const regEndsWithFlags = /\/(?!.*(.).*\1)[gimsuy]*$/;
+      const hasFlags = regEndsWithFlags.test(trimmed);
+      const flags = hasFlags ? parts.pop() : '';
+      const regex = parts.slice(1, hasFlags ? undefined : -1).join('/');
+
+      if (!regex) return null;
+      return new RegExp(regex, flags);
+    } catch {
+      return null;
+    }
+  }
+
+  // Domain literal or substring
+  const escaped = pattern.replace(/[|\\{}()[\]^$+*?.]/g, '\\$&');
+  const looksLikeDomain = pattern.includes('.') && !pattern.includes('/');
+
+  if (looksLikeDomain) {
+    return new RegExp(`(^|\\.|//)${escaped}(\\/|:|$)`);
+  }
+  return new RegExp(escaped);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  // Check if current site is disabled
+  checkCurrentSiteStatus();
+
   // Load settings and initialize speed controls
   loadSettingsAndInitialize();
 

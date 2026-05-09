@@ -46,12 +46,16 @@ if (!window.VSC.Constants.DEFAULT_SETTINGS) {
       predefined: true,
     })),
     siteRules: [
+      { pattern: 'youtube.com', enabled: false, speed: null },
+      { pattern: 'youtu.be', enabled: false, speed: null },
       { pattern: 'www.instagram.com', enabled: false, speed: null },
       { pattern: 'imgur.com', enabled: false, speed: null },
       { pattern: 'teams.microsoft.com', enabled: false, speed: null },
       { pattern: 'meet.google.com', enabled: false, speed: null },
     ],
-    blacklist: `www.instagram.com
+    blacklist: `youtube.com
+youtu.be
+www.instagram.com
 imgur.com
 teams.microsoft.com
 meet.google.com`.replace(regStrip, ''),

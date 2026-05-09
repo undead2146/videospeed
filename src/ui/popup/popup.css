@@ -78,6 +78,23 @@ body {
   background-color: var(--md-surface);
 }
 
+/* Disabled site notice */
+.disabled-notice {
+  display: flex;
+  align-items: center;
+  padding: 12px 20px;
+  background-color: var(--md-surface-variant);
+  border-bottom: 1px solid var(--md-outline-variant);
+  color: var(--md-on-surface-variant);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.disabled-notice svg {
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
 /* Footer */
 .footer {
   background-color: var(--md-surface-container);
